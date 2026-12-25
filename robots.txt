@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hanja.kkangdago.com/sitemap.xml

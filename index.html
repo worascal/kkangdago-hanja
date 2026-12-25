@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>깡다고 한자 | 초등 한자 게임</title>
+<meta name="description" content="한자 급수 8급부터 4급까지, 급수별 훈음 맞히기와 단어 속 한자, 부수를 익히는 무료 한자 게임. 초등학생부터 중학생까지, 시간제한과 10연속 정답 도전으로 재미있게 복습하세요." />
+<link rel="canonical" href="https://hanja.kkangdago.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="깡다고 한자 | 초등 한자 게임" />
+<meta property="og:description" content="8급부터 4급까지 급수별 한자 게임. 훈음·단어 속 한자·부수 4지선다 도전" />
+<meta property="og:url" content="https://hanja.kkangdago.com/" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#fdf6e9; --paper:#fffdf7; --ink:#22304a; --sub:#5b6a84; --line:#e8dcc4;
+    --navy:#1d3a6e; --coral:#ff6b5e; --yellow:#ffc93c; --mint:#2ec4a6; --blue:#3a86ff;
+    --good:#1a9e6b; --bad:#e5484d; --shadow:0 6px 0 rgba(34,48,74,.12);
+    --grid:rgba(58,134,255,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141b2c; --paper:#1d2740; --ink:#eef2fb; --sub:#a9b6cf; --line:#31405f;
+      --navy:#9db9ea; --shadow:0 6px 0 rgba(0,0,0,.35); --grid:rgba(140,175,255,.06);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      var(--bg);
+    background-size:28px 28px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:2.75rem}
+  .wrap{max-width:920px; margin:0 auto; padding:20px 16px 56px}
+
+  /* ---------- intro ---------- */
+  .intro{padding:10px 2px 4px}
+  .intro h1{
+    font-family:"Jua",sans-serif; font-weight:400; letter-spacing:.01em;
+    font-size:clamp(30px,6vw,44px); line-height:1.18; margin:0 0 10px;
+  }
+  .intro h1 .hl{color:var(--coral)}
+  .intro p{margin:0 0 16px; color:var(--sub); font-size:16px; line-height:1.6; max-width:640px}
+  .rules{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:26px}
+  .rule{
+    display:inline-flex; align-items:center; gap:7px; background:var(--paper);
+    border:2px solid var(--line); border-radius:999px; padding:7px 14px;
+    font-size:14px; font-weight:700;
+  }
+  .rule .dot{width:9px;height:9px;border-radius:50%;background:var(--yellow);flex:none}
+  .rule:nth-child(2) .dot{background:var(--mint)}
+  .rule:nth-child(3) .dot{background:var(--coral)}
+
+  /* ---------- level select ---------- */
+  .grade{margin-bottom:22px}
+  .grade-head{display:flex; align-items:baseline; gap:10px; margin:0 2px 10px}
+  .grade-head h2{font-family:"Jua",sans-serif; font-weight:400; font-size:24px; margin:0}
+  .grade-head span{color:var(--sub); font-size:13.5px; font-weight:600}
+  .sem-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .sem-card{
+    text-align:left; background:var(--paper); border:2.5px solid var(--ink);
+    border-radius:20px; padding:16px 16px 14px; box-shadow:var(--shadow);
+    color:var(--ink); display:flex; flex-direction:column; gap:8px; width:100%;
+    transition:transform .12s ease;
+  }
+  .sem-card:hover{transform:translateY(-2px)}
+  .sem-card:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(34,48,74,.15)}
+  .sem-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .sem-badge{
+    font-family:"Jua",sans-serif; font-size:21px; color:#fff; border-radius:12px;
+    padding:3px 13px 1px; background:var(--c,#3a86ff);
+  }
+  .sem-go{font-size:13px; font-weight:800; color:var(--c,#3a86ff); white-space:nowrap}
+  .sem-topics{font-size:15.5px; font-weight:700; line-height:1.45}
+  .sem-ex{font-size:13.5px; color:var(--sub); font-weight:600}
+  .sem-ex b{color:var(--ink)}
+
+  /* ---------- game ---------- */
+  #game{display:none}
+  #game.on{display:block}
+  .game-top{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+  .back-btn{
+    background:var(--paper); border:2px solid var(--line); border-radius:999px;
+    padding:6px 16px; font-size:14.5px; font-weight:800; color:var(--ink);
+  }
+  .level-title{font-family:"Jua",sans-serif; font-size:25px; margin-right:auto}
+  .level-title small{font-family:inherit; font-size:14px; color:var(--sub); margin-left:8px}
+  .timer-seg{display:flex; background:var(--paper); border:2px solid var(--line); border-radius:999px; padding:3px; gap:2px}
+  .timer-seg button{
+    border:0; background:transparent; border-radius:999px; padding:4px 12px;
+    font-size:13.5px; font-weight:800; color:var(--sub); min-height:36px;
+  }
+  .timer-seg button.sel{background:var(--navy); color:#fff}
+  @media (prefers-color-scheme: dark){ .timer-seg button.sel{color:#141b2c} }
+  .sound-btn{
+    background:var(--paper); border:2px solid var(--line); border-radius:999px;
+    width:44px; height:44px; font-size:18px; display:grid; place-items:center; padding:0;
+  }
+
+  .stats{display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:10px; margin-bottom:12px}
+  .stat{background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:10px 12px; text-align:center}
+  .stat .k{font-size:12px; font-weight:800; color:var(--sub); letter-spacing:.04em}
+  .stat .v{font-family:"Jua",sans-serif; font-size:26px; line-height:1.25; font-variant-numeric:tabular-nums}
+  .streak-dots{display:flex; justify-content:center; gap:2px; margin-top:5px; flex-wrap:wrap}
+  .streak-dots i{font-style:normal; font-size:17px; line-height:1; color:var(--line); display:block}
+  .streak-dots i.fill{color:var(--yellow); text-shadow:0 1px 0 rgba(0,0,0,.18)}
+
+  .timerbar{height:14px; background:var(--paper); border:2px solid var(--line); border-radius:999px; overflow:hidden; margin-bottom:14px; position:relative}
+  .timerbar .fill{height:100%; width:100%; background:var(--mint); border-radius:999px; transition:width .1s linear}
+  .timerbar.low .fill{background:var(--bad)}
+  .timerbar.off{opacity:.35}
+  .timer-sec{text-align:right; font-size:13px; font-weight:800; color:var(--sub); margin:-8px 2px 10px; font-variant-numeric:tabular-nums}
+  .timer-sec.low{color:var(--bad)}
+
+  .q-card{
+    background:var(--paper); border:2.5px solid var(--ink); border-radius:24px;
+    box-shadow:var(--shadow); padding:26px 20px 22px; text-align:center; margin-bottom:14px;
+    position:relative; overflow:hidden;
+  }
+  .q-label{
+    display:inline-block; font-size:13px; font-weight:800; color:#fff;
+    background:var(--c,#3a86ff); border-radius:999px; padding:4px 14px; margin-bottom:14px;
+  }
+  .q-text{
+    font-family:"Jua",sans-serif; font-size:clamp(30px,7.5vw,46px); line-height:1.3;
+    letter-spacing:.01em; word-break:keep-all; overflow-wrap:break-word;
+  }
+  .q-text.long{font-size:clamp(24px,5.5vw,34px)}
+  .q-sub{color:var(--sub); font-size:16px; font-weight:700; margin-top:8px; line-height:1.55; word-break:keep-all}
+  .speak-btn{
+    margin-top:14px; background:var(--paper); border:2px solid var(--line); border-radius:999px;
+    padding:6px 16px; font-size:14px; font-weight:800; color:var(--ink);
+  }
+  .q-card.shake{animation:shake .4s ease}
+  .q-card.pop{animation:pop .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){
+    .q-card.shake,.q-card.pop{animation:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---------- choices ---------- */
+  .choices{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px}
+  .choices.long{grid-template-columns:1fr}
+  .choice{
+    display:flex; align-items:center; gap:11px; text-align:left;
+    background:var(--paper); border:2.5px solid var(--ink); border-radius:18px;
+    padding:14px 16px; color:var(--ink); box-shadow:0 4px 0 rgba(34,48,74,.12);
+    font-family:"Jua",sans-serif; font-size:clamp(19px,4.5vw,23px); line-height:1.3;
+    word-break:keep-all; overflow-wrap:break-word; transition:transform .1s ease;
+  }
+  .choice:hover:not(:disabled){transform:translateY(-2px)}
+  .choice:active:not(:disabled){transform:translateY(2px); box-shadow:none}
+  .choice .no{
+    flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+    background:var(--line); color:var(--ink); font-size:16px;
+  }
+  .choice.right{border-color:var(--good); background:rgba(26,158,107,.14)}
+  .choice.right .no{background:var(--good); color:#fff}
+  .choice.wrong{border-color:var(--bad); background:rgba(229,72,77,.1)}
+  .choice.wrong .no{background:var(--bad); color:#fff}
+  .choice:disabled{cursor:default}
+  .choice.dim{opacity:.45}
+
+  .feedback{min-height:64px; text-align:center; padding:2px 6px}
+  .feedback .msg{font-family:"Jua",sans-serif; font-size:26px; line-height:1.3}
+  .feedback .msg.good{color:var(--good)}
+  .feedback .msg.bad{color:var(--bad)}
+  .feedback .detail{color:var(--sub); font-size:15px; font-weight:600; margin-top:5px; line-height:1.6}
+  .feedback .detail b{color:var(--ink)}
+  .next-btn{
+    margin-top:12px; border:0; border-radius:16px; padding:12px 34px;
+    background:var(--navy); color:#fff; font-family:"Jua",sans-serif; font-size:20px;
+  }
+  @media (prefers-color-scheme: dark){ .next-btn{color:#141b2c} }
+  .hint-btn{
+    background:none; border:0; color:var(--sub); font-size:14px; font-weight:800;
+    text-decoration:underline; text-underline-offset:3px; padding:8px 12px;
+  }
+  .hint-text{color:var(--sub); font-size:14.5px; font-weight:600; line-height:1.6; max-width:520px; margin:2px auto 0}
+
+  /* ---------- celebration ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,27,44,.55); display:none;
+    place-items:center; z-index:50; padding:20px;
+  }
+  .overlay.on{display:grid}
+  .celebrate{
+    background:var(--paper); border:3px solid var(--ink); border-radius:28px;
+    padding:34px 28px 28px; text-align:center; max-width:400px; width:100%;
+    box-shadow:0 10px 0 rgba(0,0,0,.2); position:relative; z-index:2;
+  }
+  .celebrate .trophy{font-size:60px; line-height:1}
+  .celebrate h2{font-family:"Jua",sans-serif; font-weight:400; font-size:34px; margin:12px 0 8px}
+  .celebrate p{color:var(--sub); font-weight:600; line-height:1.65; margin:0 0 20px}
+  .celebrate .row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+  .celebrate button{border-radius:16px; padding:12px 22px; font-family:"Jua",sans-serif; font-size:19px; border:0}
+  .celebrate .again{background:var(--coral); color:#fff; box-shadow:0 4px 0 #c94a40}
+  .celebrate .change{background:var(--paper); color:var(--ink); border:2.5px solid var(--ink)}
+  .confetti{position:fixed; top:-14px; width:10px; height:16px; z-index:51; pointer-events:none; border-radius:2px}
+  @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+
+  /* ---------- guide ---------- */
+  .guide{margin-top:44px}
+  .guide h2{font-family:"Jua",sans-serif; font-weight:400; font-size:28px; margin:0 0 6px}
+  .guide .lead{color:var(--sub); line-height:1.65; margin:0 0 18px; font-size:15.5px}
+  .guide-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .guide-card{background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:16px 18px}
+  .guide-card h3{margin:0 0 6px; font-size:16.5px}
+  .guide-card h3 .tag{
+    font-family:"Jua",sans-serif; font-weight:400; color:#fff; border-radius:9px;
+    padding:2px 10px 0; margin-right:8px; font-size:15px; background:var(--c,#3a86ff);
+  }
+  .guide-card p{margin:0; color:var(--sub); font-size:14.5px; line-height:1.65}
+  .tips{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px}
+  .tip{background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:16px 18px}
+  .tip h3{margin:0 0 6px; font-size:16px}
+  .tip p{margin:0; color:var(--sub); font-size:14.5px; line-height:1.65}
+  footer{margin-top:40px; text-align:center; color:var(--sub); font-size:13.5px; line-height:1.7}
+  footer a{color:inherit}
+
+  @media (max-width:640px){
+    .sem-grid{gap:9px}
+    .sem-card{padding:13px 12px 11px; border-radius:17px}
+    .sem-topics{font-size:14px}
+    .sem-ex{font-size:12.5px}
+    .guide-grid,.tips{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1.3fr 1fr; gap:8px}
+    .stat .v{font-size:22px}
+    .level-title{width:100%; order:-1}
+  }
+
+  .q-text .big{font-size:1.55em}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ===== level select ===== -->
+  <section id="home">
+    <div class="intro">
+      <h1>한자, <span class="hl">급수별로</span><br />한 단계씩 도전해요</h1>
+      <p>한자 급수 8급부터 4급까지 6단계로 나눴어요. 하늘(天)과 땅(地) 같은 기초 한자부터 철학(哲學)과 윤리(倫理) 같은 깊이 있는 한자까지, 훈음 맞히기와 단어 속 한자 찾기로 차근차근 익혀요.</p>
+      <div class="rules">
+        <span class="rule"><span class="dot"></span>한 문제 30~45초</span>
+        <span class="rule"><span class="dot"></span>10문제 연속 맞히면 성공</span>
+        <span class="rule"><span class="dot"></span>틀리면 연속 기록 초기화</span>
+      </div>
+    </div>
+    <div id="levels"></div>
+
+    <section class="guide">
+      <h2>급수별로 뭘 배우나요?</h2>
+      <p class="lead">한자는 급수가 올라갈수록 생활 한자에서 교과서 한자어로 넓어져요. 8급은 그림에서 온 쉬운 한자, 7·6급은 가족·학교·공부와 관련된 한자, 준5급부터는 정치·경제·역사처럼 어려운 말을 이루는 한자를 배워요. 지금 단계가 어렵게 느껴진다면 바로 아래 급수부터 다시 풀어보는 게 가장 빠른 길이에요.</p>
+      <div class="guide-grid" id="guideGrid"></div>
+      <div class="tips"><div class="tip"><h3>단어 속에서 익히기</h3><p>한자 하나만 외우기보다 학교(學校), 가족(家族)처럼 아는 단어 속에서 익히면 뜻과 음이 함께 기억에 남아요.</p></div><div class="tip"><h3>짧게, 매일</h3><p>한 번에 오래 외우는 것보다 하루 10문제씩 꾸준히 푸는 쪽이 한자가 잘 쌓여요. 10연속 도전이 딱 그 분량이에요.</p></div><div class="tip"><h3>부수로 뜻 짐작하기</h3><p>氵(삼수변)은 물, 言(말씀 언)은 말처럼 부수를 알면 처음 보는 한자의 뜻도 짐작할 수 있어요.</p></div></div>
+    </section>
+    <footer>깡다고 한자 · 초등 한자 게임 · 8급부터 4급까지 6단계</footer>
+  </section>
+
+  <!-- ===== game ===== -->
+  <section id="game" aria-label="한자 게임">
+    <div class="game-top">
+      <button class="back-btn" id="backBtn" type="button">← 급수 바꾸기</button>
+      <div class="level-title" id="levelTitle"></div>
+      <div class="timer-seg" role="group" aria-label="시간제한 선택">
+        <button type="button" data-sec="15">15초</button>
+        <button type="button" data-sec="30">30초</button>
+        <button type="button" data-sec="45">45초</button>
+        <button type="button" data-sec="0">끄기</button>
+      </div>
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="소리 켜기 끄기">🔊</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">점수</div><div class="v" id="scoreV">0</div></div>
+      <div class="stat">
+        <div class="k">연속 정답 <span id="streakV">0</span> / 10</div>
+        <div class="streak-dots" id="streakDots"></div>
+      </div>
+      <div class="stat"><div class="k">맞힌 문제</div><div class="v" id="correctV">0</div></div>
+    </div>
+
+    <div class="timerbar" id="timerBar"><div class="fill" id="timerFill"></div></div>
+    <div class="timer-sec" id="timerSec">30초</div>
+
+    <div class="q-card" id="qCard">
+      <span class="q-label" id="qLabel">문제</span>
+      <div class="q-text" id="qText"></div>
+      <div class="q-sub" id="qSub"></div>
+      <button class="speak-btn" id="speakBtn" type="button" style="display:none">🔊 읽어주기</button>
+    </div>
+
+    <div class="choices" id="choices" role="group" aria-label="선택지"></div>
+
+    <div class="feedback" aria-live="polite">
+      <div class="msg" id="fbMsg"></div>
+      <div class="detail" id="fbDetail"></div>
+      <div id="fbAction"></div>
+      <div id="hintArea">
+        <button class="hint-btn" id="hintBtn" type="button">힌트 보기</button>
+        <div class="hint-text" id="hintText"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="celebTitle">
+  <div class="celebrate">
+    <div class="trophy" aria-hidden="true">🏆</div>
+    <h2 id="celebTitle">10연속 성공!</h2>
+    <p id="celebText"></p>
+    <div class="row">
+      <button class="again" id="againBtn" type="button">계속 도전하기</button>
+      <button class="change" id="changeBtn" type="button">급수 바꾸기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var CONFIG={"speak": false};
+var LEVELS=[{"id": "8", "badge": "8급 · 초1~2", "group": "기초 급수", "groupNote": "8급부터 6급까지", "color": "#ff6b5e", "topics": "하늘·땅·사람 · 숫자와 방향의 기초 한자", "example": "天의 훈과 음은?", "guide": "한자를 처음 만나는 단계예요. 하늘(天), 땅(地), 사람(人)처럼 그림에서 온 쉬운 한자부터 익혀요. 한자의 모양이 무엇을 닮았는지 생각하면 훈과 음이 쉽게 떠올라요.", "banks": [{"label": "훈음", "pairs": [["天", "하늘 천", "하늘을 뜻하는 말에 쓰여요. 예: 천국(天國)."], ["地", "땅 지", "땅을 뜻하는 말에 쓰여요. 예: 지구(地球)."], ["人", "사람 인", "사람을 뜻하는 말에 쓰여요. 예: 인간(人間)."], ["日", "날 일", "날과 해를 뜻해요. 예: 일요일(日曜日)."], ["月", "달 월", "달과 달(월)을 뜻해요. 예: 월요일(月曜日)."], ["山", "산 산", "산을 뜻하는 말에 쓰여요. 예: 산길(山-)."], ["川", "내 천", "강과 내를 뜻해요. 예: 하천(河川)."], ["水", "물 수", "물을 뜻하는 말에 쓰여요. 예: 수영(水泳)."], ["火", "불 화", "불을 뜻하는 말에 쓰여요. 예: 화요일(火曜日)."], ["木", "나무 목", "나무를 뜻해요. 예: 목요일(木曜日)."], ["金", "쇠 금", "쇠와 금을 뜻해요. 예: 금요일(金曜日)."], ["土", "흙 토", "흙을 뜻해요. 예: 토요일(土曜日)."], ["王", "임금 왕", "임금을 뜻해요. 예: 왕자(王子)."], ["大", "큰 대", "크다는 뜻이에요. 예: 대문(大門)."], ["小", "작은 소", "작다는 뜻이에요. 예: 소문(小門)."], ["中", "가운데 중", "가운데를 뜻해요. 예: 중심(中心)."], ["上", "위 상", "위를 뜻해요. 예: 위층을 뜻하는 상층(上層)."], ["下", "아래 하", "아래를 뜻해요. 예: 아래층을 뜻하는 하층(下層)."]], "fwd": "{a}의 훈과 음은?", "rev": "훈음이 '{b}'인 한자는?", "hint": "한자의 모양이 나타내는 뜻을 떠올려 보세요.", "explain": "{a}는 '{b}'라고 읽어요. {c}"}], "items": [{"label": "단어 속 한자", "text": "학교(學校)에서 '학'에 해당하는 한자는?", "sub": "", "correct": "學", "wrong": ["校", "天", "人"], "hint": "배운다는 뜻의 한자를 떠올려 보세요.", "explain": "학교(學校)의 '학'은 배울 학(學)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "학생(學生)에서 '생'에 해당하는 한자는?", "sub": "", "correct": "生", "wrong": ["學", "先", "子"], "hint": "날 생, 태어난다는 뜻이에요.", "explain": "학생(學生)의 '생'은 날 생(生)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "부모(父母)에서 '모'에 해당하는 한자는?", "sub": "", "correct": "母", "wrong": ["父", "女", "子"], "hint": "어머니를 뜻하는 한자예요.", "explain": "부모(父母)의 '모'는 어미 모(母)예요.", "say": ""}, {"label": "단어 속 한자", "text": "동서남북(東西南北)에서 '북'에 해당하는 한자는?", "sub": "", "correct": "北", "wrong": ["東", "西", "南"], "hint": "북쪽을 뜻하는 한자예요.", "explain": "동서남북(東西南北)의 '북'은 북녘 북(北)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "수영(水泳)에서 '수'에 해당하는 한자는?", "sub": "", "correct": "水", "wrong": ["火", "木", "土"], "hint": "물과 관련된 한자예요.", "explain": "수영(水泳)의 '수'는 물 수(水)예요.", "say": ""}, {"label": "단어 속 한자", "text": "화산(火山)에서 '화'에 해당하는 한자는?", "sub": "", "correct": "火", "wrong": ["水", "山", "土"], "hint": "불과 관련된 한자예요.", "explain": "화산(火山)의 '화'는 불 화(火)예요.", "say": ""}, {"label": "부수", "text": "氵(삼수변)은 어떤 뜻과 관련이 있을까요?", "sub": "", "correct": "물", "wrong": ["불", "나무", "흙"], "hint": "수영, 바다 같은 말에 들어가요.", "explain": "氵(삼수변)은 물과 관련된 한자에 들어가요.", "say": ""}, {"label": "부수", "text": "木(나무 목)이 들어간 한자는?", "sub": "", "correct": "林", "wrong": ["水", "火", "金"], "hint": "나무가 두 개 모인 모양이에요.", "explain": "林(수풀 림)에는 나무 목(木)이 두 개 들어가요.", "say": ""}, {"label": "부수", "text": "口(입 구)가 들어간 한자는?", "sub": "", "correct": "國", "wrong": ["山", "川", "天"], "hint": "입 모양이 안에 들어가 있어요.", "explain": "國(나라 국) 안에는 입 구(口)가 들어가요.", "say": ""}, {"label": "부수", "text": "日(날 일)이 들어간 한자는?", "sub": "", "correct": "明", "wrong": ["月", "山", "水"], "hint": "해와 달이 함께 있는 모양이에요.", "explain": "明(밝을 명)은 해(日)와 달(月)이 모인 한자예요.", "say": ""}], "time": 30}, {"id": "7", "badge": "7급 · 초3~4", "group": "기초 급수", "groupNote": "8급부터 6급까지", "color": "#f5a623", "topics": "가족과 동네 · 계절과 날씨 한자", "example": "家의 훈과 음은?", "guide": "집(家), 가족(家族), 나라(國)처럼 생활 속에서 자주 만나는 한자를 익혀요. 봄·여름·가을·겨울을 나타내는 한자도 이 단계에서 배워요.", "banks": [{"label": "훈음", "pairs": [["家", "집 가", "집을 뜻해요. 예: 가족(家族)."], ["族", "겨레 족", "겨레와 무리를 뜻해요. 예: 가족(家族)."], ["兄", "맏 형", "형과 오빠를 뜻해요. 예: 형제(兄弟)."], ["弟", "아우 제", "동생을 뜻해요. 예: 형제(兄弟)."], ["友", "벗 우", "친구를 뜻해요. 예: 친구(親舊)와 같은 뜻의 우인(友人)."], ["師", "스승 사", "선생님을 뜻해요. 예: 교사(敎師)."], ["國", "나라 국", "나라를 뜻해요. 예: 한국(韓國)."], ["民", "백성 민", "백성을 뜻해요. 예: 국민(國民)."], ["市", "저자 시", "시장과 도시를 뜻해요. 예: 도시(都市)."], ["場", "마당 장", "마당과 장소를 뜻해요. 예: 운동장(運動場)."], ["園", "동산 원", "동산과 정원을 뜻해요. 예: 공원(公園)."], ["江", "강 강", "큰 강을 뜻해요. 예: 한강(漢江)."], ["海", "바다 해", "바다를 뜻해요. 예: 해수욕장(海水浴場)."], ["島", "섬 도", "섬을 뜻해요. 예: 제주도(濟州島)."], ["橋", "다리 교", "다리를 뜻해요. 예: 육교(陸橋)."], ["春", "봄 춘", "봄을 뜻해요. 예: 춘분(春分)."], ["夏", "여름 하", "여름을 뜻해요. 예: 하계(夏季)."], ["秋", "가을 추", "가을을 뜻해요. 예: 추석(秋夕)."], ["冬", "겨울 동", "겨울을 뜻해요. 예: 동계(冬季)."]], "fwd": "{a}의 훈과 음은?", "rev": "훈음이 '{b}'인 한자는?", "hint": "한자의 모양이 나타내는 뜻을 떠올려 보세요.", "explain": "{a}는 '{b}'라고 읽어요. {c}"}], "items": [{"label": "단어 속 한자", "text": "가족(家族)에서 '가'에 해당하는 한자는?", "sub": "", "correct": "家", "wrong": ["族", "兄", "弟"], "hint": "집을 뜻하는 한자예요.", "explain": "가족(家族)의 '가'는 집 가(家)예요.", "say": ""}, {"label": "단어 속 한자", "text": "형제(兄弟)에서 '제'에 해당하는 한자는?", "sub": "", "correct": "弟", "wrong": ["兄", "友", "師"], "hint": "동생을 뜻하는 한자예요.", "explain": "형제(兄弟)의 '제'는 아우 제(弟)예요.", "say": ""}, {"label": "단어 속 한자", "text": "한국(韓國)에서 '국'에 해당하는 한자는?", "sub": "", "correct": "國", "wrong": ["民", "市", "場"], "hint": "나라를 뜻하는 한자예요.", "explain": "한국(韓國)의 '국'은 나라 국(國)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "공원(公園)에서 '원'에 해당하는 한자는?", "sub": "", "correct": "園", "wrong": ["江", "海", "島"], "hint": "동산을 뜻하는 한자예요.", "explain": "공원(公園)의 '원'은 동산 원(園)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "추석(秋夕)에서 '추'에 해당하는 한자는?", "sub": "", "correct": "秋", "wrong": ["春", "夏", "冬"], "hint": "가을을 뜻하는 한자예요.", "explain": "추석(秋夕)의 '추'는 가을 추(秋)예요.", "say": ""}, {"label": "단어 속 한자", "text": "해수욕장(海水浴場)에서 '해'에 해당하는 한자는?", "sub": "", "correct": "海", "wrong": ["江", "島", "橋"], "hint": "바다를 뜻하는 한자예요.", "explain": "해수욕장(海水浴場)의 '해'는 바다 해(海)예요.", "say": ""}, {"label": "부수", "text": "宀(집 면)은 어떤 뜻과 관련이 있을까요?", "sub": "", "correct": "집", "wrong": ["물", "불", "길"], "hint": "집, 방 같은 말에 들어가요.", "explain": "宀(집 면)은 집과 관련된 한자에 들어가요.", "say": ""}, {"label": "부수", "text": "氵(삼수변)이 들어간 한자는?", "sub": "", "correct": "海", "wrong": ["山", "市", "園"], "hint": "물과 관련된 한자에 들어가요.", "explain": "海(바다 해)에는 삼수변(氵)이 들어가요.", "say": ""}, {"label": "부수", "text": "木(나무 목)이 들어간 한자는?", "sub": "", "correct": "橋", "wrong": ["江", "海", "島"], "hint": "다리는 나무로 만들기도 했어요.", "explain": "橋(다리 교)에는 나무 목(木)이 들어가요.", "say": ""}, {"label": "부수", "text": "艹(풀 초)는 어떤 뜻과 관련이 있을까요?", "sub": "", "correct": "풀과 식물", "wrong": ["물", "쇠", "길"], "hint": "꽃, 풀 같은 말에 들어가요.", "explain": "艹(풀 초)는 풀과 식물에 관련된 한자에 들어가요.", "say": ""}], "time": 30}, {"id": "6", "badge": "6급 · 초5~6", "group": "기초 급수", "groupNote": "8급부터 6급까지", "color": "#2ec4a6", "topics": "공부와 시험 · 움직임 한자", "example": "敎의 훈과 음은?", "guide": "가르칠 교(敎), 읽을 독(讀)처럼 공부와 관련된 한자와, 움직일 동(動), 날 비(飛)처럼 움직임을 나타내는 한자를 익혀요. 학교에서 쓰는 말이 한자로 어떻게 이루어졌는지 보이기 시작해요.", "banks": [{"label": "훈음", "pairs": [["敎", "가르칠 교", "가르친다는 뜻이에요. 예: 교육(敎育)."], ["育", "기를 육", "기른다는 뜻이에요. 예: 교육(敎育)."], ["讀", "읽을 독", "읽는다는 뜻이에요. 예: 독서(讀書)."], ["書", "글 서", "글과 책을 뜻해요. 예: 독서(讀書)."], ["話", "말씀 화", "말을 뜻해요. 예: 대화(對話)."], ["語", "말씀 어", "말과 언어를 뜻해요. 예: 국어(國語)."], ["文", "글월 문", "글을 뜻해요. 예: 문화(文化)."], ["字", "글자 자", "글자를 뜻해요. 예: 한자(漢字)."], ["詩", "시 시", "시를 뜻해요. 예: 시인(詩人)."], ["歌", "노래 가", "노래를 뜻해요. 예: 가수(歌手)."], ["畵", "그림 화", "그림을 뜻해요. 예: 화가(畵家)."], ["眞", "참 진", "참되다는 뜻이에요. 예: 진실(眞實)."], ["正", "바를 정", "바르다는 뜻이에요. 예: 정답(正答)."], ["直", "곧을 직", "곧다는 뜻이에요. 예: 직선(直線)."], ["數", "셈 수", "셈과 수를 뜻해요. 예: 수학(數學)."], ["問", "물을 문", "묻는다는 뜻이에요. 예: 질문(質問)."], ["答", "대답할 답", "대답한다는 뜻이에요. 예: 정답(正答)."], ["動", "움직일 동", "움직인다는 뜻이에요. 예: 운동(運動)."], ["飛", "날 비", "난다는 뜻이에요. 예: 비행기(飛行機)."]], "fwd": "{a}의 훈과 음은?", "rev": "훈음이 '{b}'인 한자는?", "hint": "한자의 모양이 나타내는 뜻을 떠올려 보세요.", "explain": "{a}는 '{b}'라고 읽어요. {c}"}], "items": [{"label": "단어 속 한자", "text": "교육(敎育)에서 '교'에 해당하는 한자는?", "sub": "", "correct": "敎", "wrong": ["育", "讀", "書"], "hint": "가르친다는 뜻의 한자예요.", "explain": "교육(敎育)의 '교'는 가르칠 교(敎)예요.", "say": ""}, {"label": "단어 속 한자", "text": "독서(讀書)에서 '서'에 해당하는 한자는?", "sub": "", "correct": "書", "wrong": ["讀", "話", "語"], "hint": "글과 책을 뜻하는 한자예요.", "explain": "독서(讀書)의 '서'는 글 서(書)예요.", "say": ""}, {"label": "단어 속 한자", "text": "국어(國語)에서 '어'에 해당하는 한자는?", "sub": "", "correct": "語", "wrong": ["話", "文", "字"], "hint": "말과 언어를 뜻하는 한자예요.", "explain": "국어(國語)의 '어'는 말씀 어(語)예요.", "say": ""}, {"label": "단어 속 한자", "text": "한자(漢字)에서 '자'에 해당하는 한자는?", "sub": "", "correct": "字", "wrong": ["文", "詩", "歌"], "hint": "글자를 뜻하는 한자예요.", "explain": "한자(漢字)의 '자'는 글자 자(字)예요.", "say": ""}, {"label": "단어 속 한자", "text": "정답(正答)에서 '정'에 해당하는 한자는?", "sub": "", "correct": "正", "wrong": ["直", "眞", "數"], "hint": "바르다는 뜻의 한자예요.", "explain": "정답(正答)의 '정'은 바를 정(正)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "비행기(飛行機)에서 '비'에 해당하는 한자는?", "sub": "", "correct": "飛", "wrong": ["動", "問", "答"], "hint": "난다는 뜻의 한자예요.", "explain": "비행기(飛行機)의 '비'는 날 비(飛)예요.", "say": ""}, {"label": "부수", "text": "言(말씀 언)은 어떤 뜻과 관련이 있을까요?", "sub": "", "correct": "말과 언어", "wrong": ["물", "불", "집"], "hint": "말, 글 같은 말에 들어가요.", "explain": "言(말씀 언)은 말과 언어에 관련된 한자에 들어가요.", "say": ""}, {"label": "부수", "text": "言(말씀 언)이 들어간 한자는?", "sub": "", "correct": "語", "wrong": ["書", "畵", "歌"], "hint": "말과 관련된 한자에 들어가요.", "explain": "語(말씀 어)에는 말씀 언(言)이 들어가요.", "say": ""}, {"label": "부수", "text": "力(힘 력)은 어떤 뜻과 관련이 있을까요?", "sub": "", "correct": "힘", "wrong": ["물", "길", "집"], "hint": "움직임, 노력 같은 말에 들어가요.", "explain": "力(힘 력)은 힘과 관련된 한자에 들어가요.", "say": ""}, {"label": "부수", "text": "力(힘 력)이 들어간 한자는?", "sub": "", "correct": "動", "wrong": ["飛", "問", "答"], "hint": "움직이는 데 힘이 필요해요.", "explain": "動(움직일 동)에는 힘 력(力)이 들어가요.", "say": ""}], "time": 30}, {"id": "준5", "badge": "준5급 · 초6~중1", "group": "도전 급수", "groupNote": "준5급부터 4급까지", "color": "#3a86ff", "topics": "정치와 경제 · 약속과 믿음 한자", "example": "政의 훈과 음은?", "guide": "정치(政治), 경제(經濟), 법률(法律)처럼 뉴스와 교과서에서 만나는 한자를 익혀요. 단어의 한자를 알면 어려운 말의 뜻이 한결 쉽게 풀려요.", "banks": [{"label": "훈음", "pairs": [["政", "정사 정", "나라를 다스리는 일을 뜻해요. 예: 정치(政治)."], ["治", "다스릴 치", "다스린다는 뜻이에요. 예: 정치(政治)."], ["法", "법 법", "법을 뜻해요. 예: 법률(法律)."], ["律", "법 률", "법을 뜻해요. 예: 법률(法律)."], ["選", "가릴 선", "고른다는 뜻이에요. 예: 선거(選擧)."], ["票", "표 표", "표를 뜻해요. 예: 투표(投票)."], ["權", "권세 권", "권리를 뜻해요. 예: 권리(權利)."], ["利", "이로울 리", "이롭다는 뜻이에요. 예: 권리(權利)."], ["經", "지날 경", "지난다는 뜻이에요. 예: 경제(經濟)."], ["濟", "건널 제", "건넌다는 뜻이에요. 예: 경제(經濟)."], ["産", "낳을 산", "낳고 만든다는 뜻이에요. 예: 산업(産業)."], ["業", "업 업", "일과 직업을 뜻해요. 예: 산업(産業)."], ["農", "농사 농", "농사를 뜻해요. 예: 농업(農業)."], ["商", "장사 상", "장사를 뜻해요. 예: 상업(商業)."], ["價", "값 가", "값을 뜻해요. 예: 가격(價格)."], ["錢", "돈 전", "돈을 뜻해요. 예: 금전(金錢)."], ["信", "믿을 신", "믿는다는 뜻이에요. 예: 신용(信用)."], ["約", "맺을 약", "맺고 정한다는 뜻이에요. 예: 약속(約束)."], ["安", "편안할 안", "편안하다는 뜻이에요. 예: 안전(安全)."]], "fwd": "{a}의 훈과 음은?", "rev": "훈음이 '{b}'인 한자는?", "hint": "한자의 모양이 나타내는 뜻을 떠올려 보세요.", "explain": "{a}는 '{b}'라고 읽어요. {c}"}], "items": [{"label": "단어 속 한자", "text": "정치(政治)에서 '치'에 해당하는 한자는?", "sub": "", "correct": "治", "wrong": ["政", "法", "律"], "hint": "다스린다는 뜻의 한자예요.", "explain": "정치(政治)의 '치'는 다스릴 치(治)예요.", "say": ""}, {"label": "단어 속 한자", "text": "법률(法律)에서 '률'에 해당하는 한자는?", "sub": "", "correct": "律", "wrong": ["法", "選", "票"], "hint": "법을 뜻하는 한자예요.", "explain": "법률(法律)의 '률'은 법 률(律)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "선거(選擧)에서 '선'에 해당하는 한자는?", "sub": "", "correct": "選", "wrong": ["票", "權", "利"], "hint": "고른다는 뜻의 한자예요.", "explain": "선거(選擧)의 '선'은 가릴 선(選)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "경제(經濟)에서 '경'에 해당하는 한자는?", "sub": "", "correct": "經", "wrong": ["濟", "産", "業"], "hint": "지난다는 뜻의 한자예요.", "explain": "경제(經濟)의 '경'은 지날 경(經)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "가격(價格)에서 '가'에 해당하는 한자는?", "sub": "", "correct": "價", "wrong": ["錢", "信", "約"], "hint": "값을 뜻하는 한자예요.", "explain": "가격(價格)의 '가'는 값 가(價)예요.", "say": ""}, {"label": "단어 속 한자", "text": "약속(約束)에서 '약'에 해당하는 한자는?", "sub": "", "correct": "約", "wrong": ["信", "安", "錢"], "hint": "맺고 정한다는 뜻의 한자예요.", "explain": "약속(約束)의 '약'은 맺을 약(約)이에요.", "say": ""}, {"label": "부수", "text": "氵(삼수변)이 들어간 한자는?", "sub": "", "correct": "法", "wrong": ["政", "選", "票"], "hint": "물과 관련된 한자에 들어가요.", "explain": "法(법 법)에는 삼수변(氵)이 들어가요.", "say": ""}, {"label": "부수", "text": "貝(조개 패)는 어떤 뜻과 관련이 있을까요?", "sub": "", "correct": "돈과 재물", "wrong": ["물", "불", "길"], "hint": "옛날에는 조개를 돈처럼 썼어요.", "explain": "貝(조개 패)는 돈과 재물에 관련된 한자에 들어가요.", "say": ""}, {"label": "부수", "text": "貝(조개 패)가 들어간 한자는?", "sub": "", "correct": "錢", "wrong": ["信", "約", "安"], "hint": "돈과 관련된 한자에 들어가요.", "explain": "錢(돈 전)에는 조개 패(貝)가 들어가요.", "say": ""}, {"label": "부수", "text": "糸(실 사)는 어떤 뜻과 관련이 있을까요?", "sub": "", "correct": "실과 묶는 것", "wrong": ["물", "쇠", "집"], "hint": "묶고 잇는 말에 들어가요.", "explain": "糸(실 사)는 실과 묶는 것에 관련된 한자에 들어가요.", "say": ""}], "time": 30}, {"id": "5", "badge": "5급 · 중1~2", "group": "도전 급수", "groupNote": "준5급부터 4급까지", "color": "#7b5ea7", "topics": "역사와 생각 · 판단과 비교 한자", "example": "史의 훈과 음은?", "guide": "역사(歷史), 생각(思考), 판단(判斷)처럼 추상적인 뜻을 나타내는 한자를 익혀요. 중학교 교과서의 한자어를 읽는 힘이 길러지는 단계예요.", "banks": [{"label": "훈음", "pairs": [["歷", "지날 력", "지난다는 뜻이에요. 예: 역사(歷史)."], ["史", "역사 사", "역사를 뜻해요. 예: 역사(歷史)."], ["傳", "전할 전", "전한다는 뜻이에요. 예: 전통(傳統)."], ["統", "거느릴 통", "거느린다는 뜻이에요. 예: 전통(傳統)."], ["繼", "이을 계", "잇는다는 뜻이에요. 예: 계속(繼續)."], ["續", "이을 속", "잇는다는 뜻이에요. 예: 계속(繼續)."], ["斷", "끊을 단", "끊는다는 뜻이에요. 예: 판단(判斷)."], ["構", "얽을 구", "얽어 만든다는 뜻이에요. 예: 구조(構造)."], ["造", "지을 조", "만든다는 뜻이에요. 예: 구조(構造)."], ["建", "세울 건", "세운다는 뜻이에요. 예: 건설(建設)."], ["認", "알 인", "안다는 뜻이에요. 예: 인식(認識)."], ["識", "알 식", "안다는 뜻이에요. 예: 인식(認識)."], ["覺", "깨달을 각", "깨닫는다는 뜻이에요. 예: 감각(感覺)."], ["思", "생각 사", "생각을 뜻해요. 예: 사고(思考)."], ["想", "생각 상", "생각을 뜻해요. 예: 상상(想像)."], ["判", "판단할 판", "판단한다는 뜻이에요. 예: 판단(判斷)."], ["決", "결단할 결", "결단한다는 뜻이에요. 예: 결정(決定)."], ["定", "정할 정", "정한다는 뜻이에요. 예: 결정(決定)."], ["增", "더할 증", "더한다는 뜻이에요. 예: 증가(增加)."]], "fwd": "{a}의 훈과 음은?", "rev": "훈음이 '{b}'인 한자는?", "hint": "한자의 모양이 나타내는 뜻을 떠올려 보세요.", "explain": "{a}는 '{b}'라고 읽어요. {c}"}], "items": [{"label": "단어 속 한자", "text": "역사(歷史)에서 '력'에 해당하는 한자는?", "sub": "", "correct": "歷", "wrong": ["史", "傳", "統"], "hint": "지난다는 뜻의 한자예요.", "explain": "역사(歷史)의 '력'은 지날 력(歷)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "전통(傳統)에서 '전'에 해당하는 한자는?", "sub": "", "correct": "傳", "wrong": ["統", "繼", "續"], "hint": "전한다는 뜻의 한자예요.", "explain": "전통(傳統)의 '전'은 전할 전(傳)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "구조(構造)에서 '조'에 해당하는 한자는?", "sub": "", "correct": "造", "wrong": ["構", "建", "認"], "hint": "만든다는 뜻의 한자예요.", "explain": "구조(構造)의 '조'는 지을 조(造)예요.", "say": ""}, {"label": "단어 속 한자", "text": "인식(認識)에서 '식'에 해당하는 한자는?", "sub": "", "correct": "識", "wrong": ["認", "覺", "思"], "hint": "안다는 뜻의 한자예요.", "explain": "인식(認識)의 '식'은 알 식(識)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "판단(判斷)에서 '판'에 해당하는 한자는?", "sub": "", "correct": "判", "wrong": ["斷", "決", "定"], "hint": "판단한다는 뜻의 한자예요.", "explain": "판단(判斷)의 '판'은 판단할 판(判)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "결정(決定)에서 '정'에 해당하는 한자는?", "sub": "", "correct": "定", "wrong": ["決", "增", "想"], "hint": "정한다는 뜻의 한자예요.", "explain": "결정(決定)의 '정'은 정할 정(定)이에요.", "say": ""}, {"label": "부수", "text": "糸(실 사)가 들어간 한자는?", "sub": "", "correct": "繼", "wrong": ["歷", "史", "傳"], "hint": "잇고 묶는 말에 들어가요.", "explain": "繼(이을 계)에는 실 사(糸)가 들어가요.", "say": ""}, {"label": "부수", "text": "言(말씀 언)이 들어간 한자는?", "sub": "", "correct": "識", "wrong": ["思", "想", "判"], "hint": "말과 관련된 한자에 들어가요.", "explain": "識(알 식)에는 말씀 언(言)이 들어가요.", "say": ""}, {"label": "부수", "text": "心(마음 심)은 어떤 뜻과 관련이 있을까요?", "sub": "", "correct": "마음과 생각", "wrong": ["물", "불", "길"], "hint": "생각, 감정 같은 말에 들어가요.", "explain": "心(마음 심)은 마음과 생각에 관련된 한자에 들어가요.", "say": ""}, {"label": "부수", "text": "心(마음 심)이 들어간 한자는?", "sub": "", "correct": "想", "wrong": ["歷", "建", "造"], "hint": "생각과 관련된 한자에 들어가요.", "explain": "想(생각 상)에는 마음 심(心)이 들어가요.", "say": ""}], "time": 45}, {"id": "4", "badge": "4급 · 중2~3 도전", "group": "도전 급수", "groupNote": "준5급부터 4급까지", "color": "#c2337b", "topics": "철학과 윤리 · 경쟁과 협력 한자", "example": "哲의 훈과 음은?", "guide": "철학(哲學), 윤리(倫理), 협력(協力)처럼 깊이 있는 뜻의 한자에 도전하는 단계예요. 한자 급수 시험을 준비하거나 한자어를 정확히 읽고 싶은 친구에게 알맞아요.", "banks": [{"label": "훈음", "pairs": [["哲", "밝을 철", "밝고 슬기롭다는 뜻이에요. 예: 철학(哲學)."], ["倫", "인륜 륜", "사람 사이의 도리를 뜻해요. 예: 윤리(倫理)."], ["理", "다스릴 리", "다스리고 다듬는다는 뜻이에요. 예: 윤리(倫理)."], ["觀", "볼 관", "본다는 뜻이에요. 예: 관찰(觀察)."], ["察", "살필 찰", "살핀다는 뜻이에요. 예: 관찰(觀察)."], ["檢", "검사할 검", "검사한다는 뜻이에요. 예: 검사(檢査)."], ["審", "살필 심", "자세히 살핀다는 뜻이에요. 예: 심사(審査)."], ["調", "고를 조", "고르고 맞춘다는 뜻이에요. 예: 조사(調査)."], ["整", "가지런할 정", "가지런하다는 뜻이에요. 예: 정리(整理)."], ["均", "고를 균", "고르다는 뜻이에요. 예: 평균(平均)."], ["衡", "저울 형", "저울을 뜻해요. 예: 균형(均衡)."], ["優", "넉넉할 우", "넉넉하고 뛰어나다는 뜻이에요. 예: 우수(優秀)."], ["劣", "못할 렬", "못하다는 뜻이에요. 예: 우열(優劣)."], ["勝", "이길 승", "이긴다는 뜻이에요. 예: 승리(勝利)."], ["敗", "패할 패", "진다는 뜻이에요. 예: 패배(敗北)."], ["戰", "싸울 전", "싸운다는 뜻이에요. 예: 전쟁(戰爭)."], ["競", "다툴 경", "다툰다는 뜻이에요. 예: 경쟁(競爭)."], ["協", "화합할 협", "화합한다는 뜻이에요. 예: 협력(協力)."], ["團", "둥글 단", "둥글고 모인다는 뜻이에요. 예: 단체(團體)."]], "fwd": "{a}의 훈과 음은?", "rev": "훈음이 '{b}'인 한자는?", "hint": "한자의 모양이 나타내는 뜻을 떠올려 보세요.", "explain": "{a}는 '{b}'라고 읽어요. {c}"}], "items": [{"label": "단어 속 한자", "text": "철학(哲學)에서 '철'에 해당하는 한자는?", "sub": "", "correct": "哲", "wrong": ["倫", "理", "觀"], "hint": "밝고 슬기롭다는 뜻의 한자예요.", "explain": "철학(哲學)의 '철'은 밝을 철(哲)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "윤리(倫理)에서 '륜'에 해당하는 한자는?", "sub": "", "correct": "倫", "wrong": ["理", "察", "檢"], "hint": "사람 사이의 도리를 뜻하는 한자예요.", "explain": "윤리(倫理)의 '륜'은 인륜 륜(倫)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "관찰(觀察)에서 '찰'에 해당하는 한자는?", "sub": "", "correct": "察", "wrong": ["觀", "審", "調"], "hint": "살핀다는 뜻의 한자예요.", "explain": "관찰(觀察)의 '찰'은 살필 찰(察)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "균형(均衡)에서 '형'에 해당하는 한자는?", "sub": "", "correct": "衡", "wrong": ["均", "整", "優"], "hint": "저울을 뜻하는 한자예요.", "explain": "균형(均衡)의 '형'은 저울 형(衡)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "승리(勝利)에서 '승'에 해당하는 한자는?", "sub": "", "correct": "勝", "wrong": ["敗", "戰", "競"], "hint": "이긴다는 뜻의 한자예요.", "explain": "승리(勝利)의 '승'은 이길 승(勝)이에요.", "say": ""}, {"label": "단어 속 한자", "text": "협력(協力)에서 '협'에 해당하는 한자는?", "sub": "", "correct": "協", "wrong": ["團", "競", "戰"], "hint": "화합한다는 뜻의 한자예요.", "explain": "협력(協力)의 '협'은 화합할 협(協)이에요.", "say": ""}, {"label": "부수", "text": "見(볼 견)은 어떤 뜻과 관련이 있을까요?", "sub": "", "correct": "보는 것", "wrong": ["물", "불", "집"], "hint": "보다, 살피다 같은 말에 들어가요.", "explain": "見(볼 견)은 보는 것에 관련된 한자에 들어가요.", "say": ""}, {"label": "부수", "text": "見(볼 견)이 들어간 한자는?", "sub": "", "correct": "觀", "wrong": ["哲", "倫", "理"], "hint": "보는 것과 관련된 한자에 들어가요.", "explain": "觀(볼 관)에는 볼 견(見)이 들어가요.", "say": ""}, {"label": "부수", "text": "力(힘 력)이 들어간 한자는?", "sub": "", "correct": "協", "wrong": ["哲", "觀", "察"], "hint": "힘을 합치는 말에 들어가요.", "explain": "協(화합할 협)에는 힘 력(力)이 들어가요.", "say": ""}, {"label": "부수", "text": "土(흙 토)가 들어간 한자는?", "sub": "", "correct": "均", "wrong": ["勝", "敗", "戰"], "hint": "흙과 관련된 한자에 들어가요.", "explain": "均(고를 균)에는 흙 토(土)가 들어가요.", "say": ""}], "time": 45}];
+
+
+"use strict";
+/* ================= helpers ================= */
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function fmt(n){ return n.toLocaleString("ko-KR"); }
+function fill(tpl,pair){
+  return tpl.replace("{a}",pair[0]).replace("{b}",pair[1]).replace("{c}",pair[2]||"");
+}
+
+/* question shape: {label,text,sub,correct,wrong[3],hint,explain,say} */
+function bankQuestions(bank){
+  var out=[], pairs=bank.pairs;
+  pairs.forEach(function(pair,idx){
+    var others=shuffle(pairs.filter(function(_,j){ return j!==idx; })).slice(0,3);
+    var f=fill(bank.fwd,pair).split("|");
+    out.push({label:bank.label,text:f[0],sub:f[1]||"",correct:pair[1],
+      wrong:others.map(function(p){ return p[1]; }),
+      hint:bank.hint,explain:fill(bank.explain,pair),say:""});
+    if(bank.rev){
+      var r=fill(bank.rev,pair).split("|");
+      out.push({label:bank.label,text:r[0],sub:r[1]||"",correct:pair[0],
+        wrong:others.map(function(p){ return p[0]; }),
+        hint:bank.hint,explain:fill(bank.explain,pair),say:""});
+    }
+  });
+  return out;
+}
+function buildPool(level){
+  var pool=[];
+  (level.banks||[]).forEach(function(b){ pool=pool.concat(bankQuestions(b)); });
+  pool=pool.concat(level.items||[]);
+  return pool;
+}
+
+/* ================= state ================= */
+var state={
+  level:null, pool:[], score:0, streak:0, correct:0, total:0,
+  timeLimit:30, deadline:0, timerId:null, locked:false,
+  current:null, lastText:"", sound:true, bestStreak:0
+};
+var $=function(id){ return document.getElementById(id); };
+
+/* ================= level select ================= */
+function renderLevels(){
+  var host=$("levels"), guide=$("guideGrid"), html="", ghtml="", lastGroup=null;
+  LEVELS.forEach(function(l){
+    if(l.group!==lastGroup){
+      if(lastGroup!==null) html+='</div></div>';
+      html+='<div class="grade"><div class="grade-head"><h2>'+l.group+'</h2><span>'+(l.groupNote||"")+'</span></div><div class="sem-grid">';
+      lastGroup=l.group;
+    }
+    html+='<button type="button" class="sem-card" data-level="'+l.id+'" style="--c:'+l.color+'">'+
+      '<span class="sem-top"><span class="sem-badge">'+l.badge+'</span><span class="sem-go">시작하기 →</span></span>'+
+      '<span class="sem-topics">'+l.topics+'</span>'+
+      '<span class="sem-ex">예시 문제 <b>'+l.example+'</b></span></button>';
+    ghtml+='<div class="guide-card" style="--c:'+l.color+'"><h3><span class="tag">'+l.badge+'</span>'+l.topics+'</h3><p>'+l.guide+'</p></div>';
+  });
+  html+='</div></div>';
+  host.innerHTML=html;
+  guide.innerHTML=ghtml;
+  Array.prototype.forEach.call(host.querySelectorAll(".sem-card"),function(btn){
+    btn.addEventListener("click",function(){ startLevel(btn.getAttribute("data-level")); });
+  });
+}
+
+/* ================= sound ================= */
+var audioCtx=null;
+function beep(freq,dur,type){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.12,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function soundGood(){ beep(880,.14); setTimeout(function(){beep(1318,.2);},110); }
+function soundBad(){ beep(220,.25,"triangle"); }
+function soundWin(){ [784,988,1175,1568].forEach(function(f,i){ setTimeout(function(){beep(f,.28);},i*140); }); }
+function speak(text){
+  if(!text || !("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="ko-KR"; u.rate=0.9;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ================= game flow ================= */
+function startLevel(id){
+  state.level=LEVELS.filter(function(l){return l.id===id;})[0];
+  state.pool=buildPool(state.level);
+  state.score=0; state.streak=0; state.correct=0; state.total=0; state.bestStreak=0; state.lastText="";
+  setTimeLimit(state.level.time||30);
+  $("home").style.display="none";
+  $("game").classList.add("on");
+  $("levelTitle").innerHTML=state.level.badge+" 단계<small>"+state.level.topics+"</small>";
+  document.documentElement.style.setProperty("--c",state.level.color);
+  $("qLabel").style.background=state.level.color;
+  window.scrollTo(0,0);
+  updateStats();
+  nextProblem();
+}
+function goHome(){
+  stopTimer();
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  $("overlay").classList.remove("on");
+  $("game").classList.remove("on");
+  $("home").style.display="";
+  window.scrollTo(0,0);
+}
+function updateStats(){
+  $("scoreV").textContent=fmt(state.score);
+  $("streakV").textContent=state.streak;
+  $("correctV").textContent=state.correct;
+  var dots="";
+  for(var i=0;i<10;i++) dots+='<i class="'+(i<state.streak?"fill":"")+'">★</i>';
+  $("streakDots").innerHTML=dots;
+}
+function nextProblem(){
+  var p,tries=0;
+  do{ p=pick(state.pool); tries++; }while(p.text+"|"+p.sub===state.lastText && tries<8);
+  state.lastText=p.text+"|"+p.sub;
+  state.current=p;
+  state.locked=false;
+  $("qLabel").textContent=p.label;
+  var qt=$("qText");
+  qt.textContent=p.text;
+  qt.className="q-text"+(p.text.length>26?" long":"");
+  $("qSub").textContent=p.sub||"";
+  $("speakBtn").style.display=(CONFIG.speak && "speechSynthesis" in window)?"":"none";
+  $("fbMsg").textContent=""; $("fbMsg").className="msg";
+  $("fbDetail").innerHTML=""; $("fbAction").innerHTML="";
+  $("hintText").textContent=""; $("hintBtn").style.display="";
+  renderChoices(p);
+  startTimer();
+}
+function renderChoices(p){
+  var options=shuffle([p.correct].concat(p.wrong));
+  var long=options.some(function(o){ return o.length>18; });
+  var host=$("choices");
+  host.className="choices"+(long?" long":"");
+  host.innerHTML=options.map(function(o,i){
+    return '<button type="button" class="choice" data-value="'+o.replace(/"/g,"&quot;")+'">'+
+      '<span class="no">'+(i+1)+'</span><span>'+o+'</span></button>';
+  }).join("");
+  Array.prototype.forEach.call(host.querySelectorAll(".choice"),function(btn){
+    btn.addEventListener("click",function(){ choose(btn); });
+  });
+}
+
+/* ================= timer ================= */
+function setTimeLimit(sec){
+  state.timeLimit=sec;
+  Array.prototype.forEach.call(document.querySelectorAll(".timer-seg button"),function(b){
+    b.classList.toggle("sel",parseInt(b.getAttribute("data-sec"),10)===sec);
+  });
+}
+function startTimer(){
+  stopTimer();
+  var bar=$("timerBar"), fill=$("timerFill"), sec=$("timerSec");
+  if(state.timeLimit===0){
+    bar.classList.add("off"); bar.classList.remove("low");
+    fill.style.width="100%"; sec.textContent="시간제한 없음"; sec.classList.remove("low");
+    return;
+  }
+  bar.classList.remove("off","low"); sec.classList.remove("low");
+  state.deadline=Date.now()+state.timeLimit*1000;
+  tick();
+  state.timerId=setInterval(tick,100);
+  function tick(){
+    var remain=Math.max(0,state.deadline-Date.now());
+    var s=Math.ceil(remain/1000);
+    fill.style.width=(remain/(state.timeLimit*1000)*100)+"%";
+    sec.textContent=s+"초";
+    if(s<=10){ bar.classList.add("low"); sec.classList.add("low"); }
+    if(remain<=0){ stopTimer(); onTimeout(); }
+  }
+}
+function stopTimer(){ if(state.timerId){ clearInterval(state.timerId); state.timerId=null; } }
+function remainSec(){
+  if(state.timeLimit===0) return 0;
+  return Math.max(0,Math.ceil((state.deadline-Date.now())/1000));
+}
+
+/* ================= answering ================= */
+function choose(btn){
+  if(state.locked||!state.current) return;
+  state.locked=true;
+  stopTimer();
+  state.total++;
+  var ok=btn.getAttribute("data-value")===state.current.correct;
+  markChoices(ok?btn:null);
+  if(ok) onCorrect(); else onWrong(false);
+}
+function markChoices(clickedBtn){
+  Array.prototype.forEach.call($("choices").querySelectorAll(".choice"),function(b){
+    b.disabled=true;
+    if(b.getAttribute("data-value")===state.current.correct) b.classList.add("right");
+    else if(b===clickedBtn) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+}
+function onCorrect(){
+  state.correct++;
+  state.streak++;
+  state.bestStreak=Math.max(state.bestStreak,state.streak);
+  var bonus=state.timeLimit===0?0:remainSec();
+  var gained=100+bonus+(state.streak-1)*10;
+  var extra="";
+  if(state.streak%3===0 && state.streak<10){ gained+=50; extra=" 3연속 보너스 +50점!"; }
+  state.score+=gained;
+  updateStats();
+  soundGood();
+  var card=$("qCard"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+  var praise=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"]);
+  $("fbMsg").textContent=praise+" +"+gained+"점";
+  $("fbMsg").className="msg good";
+  $("fbDetail").innerHTML=state.streak>=10?"10문제 연속 성공!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra)+
+    (state.current.explain?"<br />"+state.current.explain:"");
+  $("hintBtn").style.display="none"; $("hintText").textContent="";
+  if(state.streak>=10){ setTimeout(celebrate,700); }
+  else setTimeout(nextProblem,1600);
+}
+function onWrong(timeout){
+  state.streak=0;
+  updateStats();
+  soundBad();
+  var card=$("qCard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  $("fbMsg").textContent=timeout?"시간이 다 됐어요":"아쉬워요";
+  $("fbMsg").className="msg bad";
+  $("fbDetail").innerHTML="정답은 <b>"+state.current.correct+"</b>이에요. 연속 기록은 처음부터 다시 시작해요."+
+    ((state.current.explain||state.current.hint)?"<br />"+(state.current.explain||state.current.hint):"");
+  $("hintBtn").style.display="none"; $("hintText").textContent="";
+  $("fbAction").innerHTML='<button type="button" class="next-btn" id="nextBtn">다음 문제 →</button>';
+  $("nextBtn").addEventListener("click",nextProblem);
+  $("nextBtn").focus();
+}
+function onTimeout(){
+  if(state.locked) return;
+  state.locked=true; state.total++;
+  markChoices(null);
+  onWrong(true);
+}
+function celebrate(){
+  soundWin();
+  $("celebText").innerHTML=state.level.badge+" 단계에서 10문제를 연속으로 맞혔어요.<br />지금 점수는 <b>"+fmt(state.score)+"점</b>, 맞힌 문제는 모두 "+state.correct+"문제예요.";
+  $("overlay").classList.add("on");
+  var colors=["#ff6b5e","#ffc93c","#2ec4a6","#3a86ff","#e5488c"];
+  for(var i=0;i<60;i++){
+    var c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=(Math.random()*100)+"vw";
+    c.style.background=pick(colors);
+    c.style.animation="fall "+(2.2+Math.random()*1.8)+"s ease-in "+(Math.random()*0.7)+"s forwards";
+    document.body.appendChild(c);
+    (function(el){ setTimeout(function(){ el.remove(); },5200); })(c);
+  }
+}
+
+/* ================= events ================= */
+$("backBtn").addEventListener("click",goHome);
+$("changeBtn").addEventListener("click",goHome);
+$("againBtn").addEventListener("click",function(){
+  $("overlay").classList.remove("on");
+  state.streak=0; updateStats(); nextProblem();
+});
+$("hintBtn").addEventListener("click",function(){
+  $("hintText").textContent=state.current&&state.current.hint?state.current.hint:"선택지를 소리 내어 읽어보세요.";
+});
+$("speakBtn").addEventListener("click",function(){
+  if(state.current) speak(state.current.say||(state.current.text+" "+(state.current.sub||"")));
+});
+$("soundBtn").addEventListener("click",function(){
+  state.sound=!state.sound;
+  this.textContent=state.sound?"🔊":"🔇";
+  if(state.sound) beep(880,.12);
+});
+Array.prototype.forEach.call(document.querySelectorAll(".timer-seg button"),function(btn){
+  btn.addEventListener("click",function(){
+    setTimeLimit(parseInt(btn.getAttribute("data-sec"),10));
+    if(state.current&&!state.locked) startTimer();
+  });
+});
+document.addEventListener("keydown",function(e){
+  if(!$("game").classList.contains("on")) return;
+  if($("overlay").classList.contains("on")) return;
+  if(/^[1-4]$/.test(e.key)){
+    var btns=$("choices").querySelectorAll(".choice");
+    var btn=btns[parseInt(e.key,10)-1];
+    if(btn&&!btn.disabled) choose(btn);
+  }
+});
+
+renderLevels();
+
+</script>
+<footer style="text-align:center;padding:24px 16px 40px;font-size:14px;opacity:.75">깡다고 한자 · <a href="https://www.kkangdago.com/">kkangdago.com</a> · <a href="https://math.kkangdago.com/">수학 게임</a> · <a href="https://eng.kkangdago.com/">영어 게임</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
+</body>
+</html>
