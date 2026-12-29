@@ -745,7 +745,7 @@ function fill(tpl,pair){
 function bankQuestions(bank){
   var out=[], pairs=bank.pairs;
   pairs.forEach(function(pair,idx){
-    var others=shuffle(pairs.filter(function(_,j){ return j!==idx; })).slice(0,3);
+    var others=[];shuffle(pairs.filter(function(_,j){ return j!==idx; })).forEach(function(p){if(others.length<3&&p[0]!==pair[0]&&p[1]!==pair[1]&&!others.some(function(o){return o[0]===p[0]||o[1]===p[1];}))others.push(p);});/*kk-choice-dedupe*/
     var f=fill(bank.fwd,pair).split("|");
     out.push({label:bank.label,text:f[0],sub:f[1]||"",correct:pair[1],
       wrong:others.map(function(p){ return p[1]; }),
@@ -921,7 +921,7 @@ function nextProblem(){
 /* kk-choice-reset 2026-12-27: 이전 선택 강조 잔류 방지 — 새 문제 렌더 시 hover 억제(마우스 이동 시 해제)+포커스 해제 */
 function kkChoiceReset(host){if(!host)return;host.classList.add("kk-no-hover");var ae=document.activeElement;if(ae&&ae!==document.body&&host.contains(ae)&&ae.blur)ae.blur();if(!host.__kkHoverGuard){host.__kkHoverGuard=true;host.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;host.classList.remove("kk-no-hover");});}}
 function renderChoices(p){
-  var options=shuffle([p.correct].concat(p.wrong));
+  var options=shuffle([p.correct].concat(p.wrong.filter(function(w,i,a){return w!==p.correct&&a.indexOf(w)===i;})));/*kk-choice-dedupe*/
   var long=options.some(function(o){ return o.length>18; });
   var host=$("choices");
   host.className="choices"+(long?" long":"");
