@@ -1159,9 +1159,8 @@ function renderBanner(){
   var line1=best>0?"🏆 내 최고점수 <b>"+fmt(best)+"점</b>":"🏆 내 최고점수 기록 없음";var rankLine="";
   var topLine="";
   if(state.topLoaded&&state.topKey===kkRankKey()){
-    var unitWord=kkUnit()==="전체"?"이 단계":"이 단원";
-    topLine=state.top?'<div class="rank-line top-line">🥇 '+unitWord+' 1위 <b>'+fmt(state.top.score)+'점</b> ('+kkEsc(state.top.nickname)+')</div>'
-      :'<div class="rank-line top-line">🥇 '+unitWord+' 1위 기록 없음</div>';
+    topLine=state.top?'<div class="rank-line top-line">🥇 전체 1위 <b>'+fmt(state.top.score)+'점</b> ('+kkEsc(state.top.nickname)+')</div>'
+      :'<div class="rank-line top-line">🥇 전체 1위 기록 없음</div>';
   }
   var line2="";
   if(kkPractice()){
@@ -1193,7 +1192,7 @@ function fetchTop(){
   if(state.topLoaded&&state.topKey===key) return Promise.resolve();
   if(state.topLoadingKey===key) return Promise.resolve();
   state.topLoadingKey=key;
-  return sbFetch("scores?select=nickname,score&"+kkBaseFilter()+"&order=score.desc,streak.desc,updated_at.asc&limit=1")
+  return sbFetch("scores?select=nickname,score&subject=eq."+KK_SUBJECT+"&order=score.desc,streak.desc,updated_at.asc&limit=1") /* kk-top-overall */
     .then(function(res){ return res.ok?res.json():null; })
     .then(function(rows){
       if(state.topLoadingKey===key) state.topLoadingKey="";
@@ -1209,7 +1208,7 @@ function kkUnitBestText(levelId,unit){
   var top=kkUnitTops?kkUnitTops[levelId+"|"+unit]:null;
   var parts=[];
   if(my>0) parts.push("🏆 내 최고 "+fmt(my)+"점");
-  if(top) parts.push("🥇 1위 "+fmt(top.score)+"점");
+  if(top) parts.push("🥇 1위 "+fmt(top.score)+"점 ("+top.nickname+")");
   return parts.join(" · ");
 }
 function kkPaintUnitBests(){
